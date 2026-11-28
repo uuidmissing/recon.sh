@@ -67,6 +67,7 @@ cd "${HOME}" || { color_print "$RED_BOLD" "Falha ao entrar na HOME do usuário";
 sudo apt update -y
 sudo apt upgrade -y
 sudo apt autoremove -y
+
 # Instala os pacotes necessarios que ainda nao estiverem disponiveis.
 color_print "$CYAN" "Instalando linguagens de programação e pacotes necessários..."
 sleep 1
@@ -81,13 +82,6 @@ pkg=(
   
 )
 
-# Registra os erros do apt em um arquivo de log para que o usuário possa consultar posteriormente
-DEFAULT_LOG_DIR="${SCRIPT_DIR}/.logs"
-mkdir -p "${DEFAULT_LOG_DIR}"
-data=$(date +%Y-%m-%d_%H:%M)
-
-
-
 printf "%b[*] Instalando pacotes...%b\n" "$CYAN_BOLD" "$RESET"
 
 # Loop para instalar pacotes. "p" se refere a cada pacote individual separado por linha pelo [@]
@@ -95,10 +89,8 @@ for p in "${pkg[@]}"; do
   if command -v "${p}" &>/dev/null; then
     printf "%b[✔] %s já instalado.%b\n" "$GREEN_BOLD" "$p" "$RESET"
   else
-    # Apenas os erros do apt vao para o log; a mensagem resumida continua
-    # sendo exibida no terminal quando a instalacao falha.
     printf "%b[ * ] Instalando %s...%b\n" "$YELLOW" "$p" "$RESET"
-    sudo apt install -y "${p}" 2>> "${DEFAULT_LOG_DIR}/pkginstall_logerror_${data}.txt" || printf "%b[✘] Erro ao instalar %s...%b\n" "$RED_BOLD" "$p" "$RESET"
+    sudo apt install -y "${p}" || { printf "%b[✘] Erro ao instalar %s...%b\n" "$RED_BOLD" "$p" "$RESET"; continue; }
   fi
 done
 
@@ -170,7 +162,7 @@ set +o pipefail # Desativa pipefail apos criar as pastas.
 # Clonando repositorios
 ############################################################################################################################
 
-# Repositorios extra que podem ser usados para estudos de vulnerabilidades, scripts de aprendizado e templates para nuclei.
+# Repositorios extra que podem ser usados para estudos de vulnerabilidades e templates para nuclei.
 declare -A links=(
   ["ParamSpider"]="https://github.com/devanshbatham/ParamSpider"
   ["nuclei-templates"]="https://github.com/projectdiscovery/nuclei-templates"
@@ -184,8 +176,8 @@ for repo in "${!links[@]}"; do
   else
     # Descarta alterações locais e baixa a versao mais recente do repositorio.
     printf "%bAtualizando repositório %b%s%b...%b\n" "$GREEN" "$CYAN_LIGHT" "${repo}" "$GREEN" "$RESET"
-    git -C "${repo}" reset --hard
-    git -C "${repo}" pull
+    git -C "${repo}" reset --hard || printf "%bFalha ao resetar alterações locais em %s. Verifique manualmente.%b\n" "$YELLOW" "${repo}" "$RESET"
+    git -C "${repo}" pull || printf "%bFalha ao atualizar %s. Verifique manualmente.%b\n" "$YELLOW" "${repo}" "$RESET"
   fi
 done
 
@@ -253,8 +245,10 @@ if compgen -G "${HOME}/go/bin/*" >/dev/null; then
     color_print "$RED_BOLD" "Falha ao criar links simbólicos para as ferramentas Go."
   fi
 fi
+
+data=$(date +%Y-%m-%d_%H:%M)
 printf "%bAviso: %bAs ferramentas em Golang foram linkadas para /usr/local/bin para facilitar o uso das mesmas.%b\n" "$YELLOW" "$GREEN" "$RESET"
-printf "%bInstalação concluída%b\n" "$GREEN_BOLD" "$RESET"
+printf "%bInstalação concluída as %s%b\n" "$GREEN_BOLD" "${data}" "$RESET"
 sleep 1
 
 # Exemplos resumidos para lembrar como iniciar as principais ferramentas.

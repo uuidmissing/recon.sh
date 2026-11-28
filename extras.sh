@@ -96,10 +96,11 @@ pkg=(
   openvpn                             # Cliente VPN para conexões seguras e ctfs como: TryHackMe, HackTheBox, etc.
 )
 
-# Registra os erros do apt em um arquivo de log para que o usuário possa consultar posteriormente
-DEFAULT_LOG_DIR="${SCRIPT_DIR}/.logs"
-mkdir -p "${DEFAULT_LOG_DIR}"
-data=$(date +%Y-%m-%d_%H:%M)
+# Variavel para armazenar o caminho do script, caso seja necessário referenciar arquivos relativos ao script.
+# SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# Desativado o uso de SCRIPT_DIR. execução a partir do diretório HOME do usuário.
+# Reativar em futuras versões caso a instalação via APT vire uma função modular em .modules ou similar.
+
 
 
 
@@ -113,7 +114,7 @@ for p in "${pkg[@]}"; do
     # Apenas os erros do apt vao para o log; a mensagem resumida continua
     # sendo exibida no terminal quando a instalacao falha.
     printf "%b[ * ] Instalando %s...%b\n" "$YELLOW" "$p" "$RESET"
-    sudo apt install -y "${p}" 2>> "${DEFAULT_LOG_DIR}/pkginstall_extralogerror_${data}.txt" || printf "%b[✘] Erro ao instalar %s...%b\n" "$RED_BOLD" "$p" "$RESET"
+    sudo apt install -y "${p}" || { printf "% b[✘] Erro ao instalar %s...%b\n" "$RED_BOLD" "$p" "$RESET"; continue; }
   fi
 done
 
@@ -193,4 +194,8 @@ else
   bash <(curl -s https://raw.githubusercontent.com/trmxvibs/Tool-X/main/setup.sh) || printf "%bFalha ao instalar Tool-X. Instale manualmente se necessário.%b\n" "$RED_BOLD" "$RESET"
 fi
 
-printf "%bInstalação de pacotes extras concluída.%b\n" "$GREEN_BOLD" "$RESET"
+data=$(date +%Y-%m-%d_%H:%M)
+
+printf "%bInstalação de pacotes extras concluída as %s%b\n" "$GREEN_BOLD" "${data}" "$RESET"
+
+printf "%b[*] Finalizando o script extras.sh...%b\n" "$CYAN_BOLD" "$RESET"

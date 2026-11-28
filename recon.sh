@@ -33,10 +33,9 @@ done
 
 menu() {
   color_print "$GREEN" "1-Recon completo (Subfinder + Httpx + Nmap)"
-  color_print "$PURPLE" "2-Usar Nuclei [ROOT NECESSÁRIO]"
-  color_print "$YELLOW" "3-Usar SQLMap"
-  color_print "$CYAN_LIGHT" "4-Achar informações no JavaScript"
-  color_print "$BLUE" "5-procurar diretórios com Gobuster"
+  color_print "$YELLOW" "2-Usar SQLMap"
+  color_print "$CYAN_LIGHT" "3-Achar informações no JavaScript"
+  color_print "$BLUE" "4-procurar diretórios com Gobuster"
   color_print "$RED" "9-Mudar alvo"
   color_print "$YELLOW" "00-Sair"
   
@@ -93,10 +92,9 @@ while true; do
   read -r opcao
   case "$opcao" in
   1) recon_subdomains "${url}" ;;
-  2) usar_nuclei "${url}" ;;
-  3) usar_sqlmap "${url}" ;;
-  4) javascript "${url}" ;;
-  5) usar_gobuster "${url}" ;;
+  2) usar_sqlmap "${url}" ;;
+  3) javascript "${url}" ;;
+  4) usar_gobuster "${url}" ;;
   9) resetar_url ;;
   00)
     color_print "$YELLOW" "Saindo do script. Até mais!"
