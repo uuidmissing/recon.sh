@@ -107,14 +107,14 @@ pkg=(
 printf "%b[*] Instalando pacotes...%b\n" "$CYAN_BOLD" "$RESET"
 
 # Loop para instalar pacotes. "p" se refere a cada pacote individual separado por linha pelo [@]
-for p in "${pkg[@]}"; do
-  if command -v "${p}" &>/dev/null; then
-    printf "%b[✔] %s já instalado.%b\n" "$GREEN_BOLD" "$p" "$RESET"
+for pacote in "${pkg[@]}"; do
+  if command -v "${pacote}" &>/dev/null; then
+    printf "%b[✔] %s já instalado.%b\n" "$GREEN_BOLD" "$pacote" "$RESET"
   else
     # Apenas os erros do apt vao para o log; a mensagem resumida continua
     # sendo exibida no terminal quando a instalacao falha.
-    printf "%b[ * ] Instalando %s...%b\n" "$YELLOW" "$p" "$RESET"
-    sudo apt install -y "${p}" || { printf "% b[✘] Erro ao instalar %s...%b\n" "$RED_BOLD" "$p" "$RESET"; continue; }
+    printf "%b[ * ] Instalando %s...%b\n" "$YELLOW" "$pacote" "$RESET"
+    sudo apt install -y "${pacote}" || { printf "% b[✘] Erro ao instalar %s...%b\n" "$RED_BOLD" "$pacote" "$RESET"; continue; }
   fi
 done
 

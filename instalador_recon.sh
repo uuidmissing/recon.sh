@@ -84,13 +84,13 @@ pkg=(
 
 printf "%b[*] Instalando pacotes...%b\n" "$CYAN_BOLD" "$RESET"
 
-# Loop para instalar pacotes. "p" se refere a cada pacote individual separado por linha pelo [@]
-for p in "${pkg[@]}"; do
-  if command -v "${p}" &>/dev/null; then
-    printf "%b[✔] %s já instalado.%b\n" "$GREEN_BOLD" "$p" "$RESET"
+# Loop para instalar pacotes individualmente separado por linha pelo [@]
+for pacote in "${pkg[@]}"; do
+  if command -v "${pacote}" &>/dev/null; then
+    printf "%b[✔] %s já instalado.%b\n" "$GREEN_BOLD" "$pacote" "$RESET"
   else
-    printf "%b[ * ] Instalando %s...%b\n" "$YELLOW" "$p" "$RESET"
-    sudo apt install -y "${p}" || { printf "%b[✘] Erro ao instalar %s...%b\n" "$RED_BOLD" "$p" "$RESET"; continue; }
+    printf "%b[ * ] Instalando %s...%b\n" "$YELLOW" "$pacote" "$RESET"
+    sudo apt install -y "${pacote}" || { printf "%b[✘] Erro ao instalar %s...%b\n" "$RED_BOLD" "$pacote" "$RESET"; continue; }
   fi
 done
 
@@ -118,14 +118,14 @@ mkdir -p "${GO_BIN_DIR}"
 go_install_failures=()
 # Loop para instalar ferramentas Go. "f" se refere a cada ferramenta individual separada por linha pelo [@]
 # O ! indica que queremos as chaves do array associativo, que são os nomes das ferramentas.
-for f in "${!ferramentas[@]}"; do
-  printf "%bInstalando %b%s%b...%b\n" "$GREEN" "$CYAN_LIGHT" "${f}" "$GREEN" "$RESET"
+for gopkg in "${!ferramentas[@]}"; do
+  printf "%bInstalando %b%s%b...%b\n" "$GREEN" "$CYAN_LIGHT" "${gopkg}" "$GREEN" "$RESET"
   sleep 1
-  if GOBIN="${GO_BIN_DIR}" go install -v "${ferramentas[${f}]}" && [[ -x "${GO_BIN_DIR}/${f}" ]]; then
-    printf "%b[✔] %s instalado em %s%b\n" "$GREEN_BOLD" "${f}" "${GO_BIN_DIR}/${f}" "$RESET"
+  if GOBIN="${GO_BIN_DIR}" go install -v "${ferramentas[${gopkg}]}" && [[ -x "${GO_BIN_DIR}/${gopkg}" ]]; then
+    printf "%b[✔] %s instalado em %s%b\n" "$GREEN_BOLD" "${gopkg}" "${GO_BIN_DIR}/${gopkg}" "$RESET"
   else
-    printf "%b[❌] Falha ao instalar %s; consulte o erro do Go acima.%b\n" "$YELLOW" "${f}" "$RESET"
-    go_install_failures+=("${f}")
+    printf "%b[❌] Falha ao instalar %s; consulte o erro do Go acima.%b\n" "$YELLOW" "${gopkg}" "$RESET"
+    go_install_failures+=("${gopkg}")
   fi
 done
 if ((${#go_install_failures[@]})); then
