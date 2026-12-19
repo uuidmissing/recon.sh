@@ -79,6 +79,8 @@ pkg=(
   pipx                                # Instalador de pacotes Python isolados
   nmap                                # Scanner de portas abertas
   gobuster                            # Descobridor de diretórios em sites
+  paramspider                         # Descobridor de parâmetros em URLs
+  sqlmap                              # Ferramenta de teste de injeção SQL
   
 )
 
@@ -164,7 +166,6 @@ set +o pipefail # Desativa pipefail apos criar as pastas.
 
 # Repositorios extra que podem ser usados para estudos de vulnerabilidades e templates para nuclei.
 declare -A links=(
-  ["ParamSpider"]="https://github.com/devanshbatham/ParamSpider"
   ["nuclei-templates"]="https://github.com/projectdiscovery/nuclei-templates"
 )
 
@@ -173,11 +174,6 @@ for repo in "${!links[@]}"; do
   if [ ! -d "${repo}" ]; then
     printf "%bClonando %s...%b\n" "$CYAN_LIGHT" "${repo}" "$RESET"
     git clone "${links[${repo}]}"
-  else
-    # Descarta alterações locais e baixa a versao mais recente do repositorio.
-    printf "%bAtualizando repositório %b%s%b...%b\n" "$GREEN" "$CYAN_LIGHT" "${repo}" "$GREEN" "$RESET"
-    git -C "${repo}" reset --hard || printf "%bFalha ao resetar alterações locais em %s. Verifique manualmente.%b\n" "$YELLOW" "${repo}" "$RESET"
-    git -C "${repo}" pull || printf "%bFalha ao atualizar %s. Verifique manualmente.%b\n" "$YELLOW" "${repo}" "$RESET"
   fi
 done
 
@@ -194,40 +190,6 @@ printf "%b📋 Baixando lista XSS-Cheat-Sheet-PortSwigger.txt para ffuf...%b\n" 
 curl -fsSL -o "$XSS_WORDLIST" https://raw.githubusercontent.com/danielmiessler/SecLists/refs/heads/master/Fuzzing/XSS/human-friendly/XSS-Cheat-Sheet-PortSwigger.txt
 [[ -f "$XSS_WORDLIST" ]] && printf "%b✅ Verificação OK! (%s linhas)%b\n" "$GREEN_BOLD" "$(wc -l <"$XSS_WORDLIST")" "$RESET" || printf "%b❌ %bFALHOU! Arquivo não encontrado%b\n" "$RED_BOLD" "$YELLOW_BOLD" "$RESET"
 
-
-
-# Esta etapa e opcional porque cada repositorio pode exigir um metodo proprio
-# de instalacao. O pipx so sera usado quando o usuario autorizar e o projeto
-# possuir setup.py ou pyproject.toml.
-
-PIPX_INSTALL=false
-printf "%bDeseja instalar os repositórios Python com Pipx? (s/N)%b\n" "$CYAN_LIGHT" "$RESET"
-read -r pipx_opcao
-case "$pipx_opcao" in
-  [sSyY]*) PIPX_INSTALL=true ;;
-  *) printf "%bPulando instalação com Pipx%b\n" "$YELLOW_BOLD" "$RESET" ;;
-esac
-
-if [[ "$PIPX_INSTALL" == true ]]; then
-  if ! command -v pipx >/dev/null 2>&1; then
-    printf "%bPipx não está disponível. Instalação manual será necessária.%b\n" "$YELLOW_BOLD" "$RESET"
-  else
-    for repo in "${!links[@]}"; do
-      REPO_PATH="${HOME}/${repo}"
-      if [[ ! -d "$REPO_PATH" ]]; then
-        printf "%b❌ Repositório não encontrado: %s%b\n" "$RED_BOLD" "$REPO_PATH" "$RESET"
-        continue
-      fi
-
-      if [[ -f "${REPO_PATH}/setup.py" || -f "${REPO_PATH}/pyproject.toml" ]]; then
-        printf "%bTentando instalar %s com Pipx%b\n" "$GREEN_BOLD" "$repo" "$RESET"
-        pipx install "$REPO_PATH" || printf "%bFalha ao instalar %s via Pipx. Consulte as instruções do repositório.%b\n" "$RED_BOLD" "$repo" "$RESET"
-      else
-        printf "%bRepositório %s não é um pacote Python instalável. Consulte as instruções do repositório.%b\n" "$YELLOW_BOLD" "$repo" "$RESET"
-      fi
-    done
-  fi
-fi
 
 # Cria links em /usr/local/bin para que os binarios Go sejam encontrados sem
 # precisar informar HOME/go/bin no PATH de cada terminal.
