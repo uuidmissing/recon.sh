@@ -94,6 +94,9 @@ pkg=(
   burpsuite                           # Proxy web para manipulação de requisições
   openssl                             # Ferramenta de criptografia e certificados
   openvpn                             # Cliente VPN para conexões seguras e ctfs como: TryHackMe, HackTheBox, etc.
+  homebrew                            # Gerenciador de pacotes para Linux
+  distrobox                           # Ferramenta para criar ambientes isolados para testes
+  flatpak                             # Sistema de empacotamento universal para Linux
 )
 
 # Variavel para armazenar o caminho do script, caso seja necessário referenciar arquivos relativos ao script.
