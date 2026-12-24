@@ -97,6 +97,7 @@ pkg=(
   homebrew                            # Gerenciador de pacotes para Linux
   distrobox                           # Ferramenta para criar ambientes isolados para testes
   flatpak                             # Sistema de empacotamento universal para Linux
+
 )
 
 # Variavel para armazenar o caminho do script, caso seja necessário referenciar arquivos relativos ao script.
@@ -194,7 +195,8 @@ printf "%bInstalando %bTool-X%b\n" "$GREEN_BOLD" "$BLUE_BOLD" "$RESET"
 if command -v tool-x >/dev/null 2>&1; then
   printf "%b[✔] Tool-X já instalado.%b\n" "$GREEN_BOLD" "$RESET"
 else
-  bash <(curl -s https://raw.githubusercontent.com/trmxvibs/Tool-X/main/setup.sh) || printf "%bFalha ao instalar Tool-X. Instale manualmente se necessário.%b\n" "$RED_BOLD" "$RESET"
+  curl -SLsf https://raw.githubusercontent.com/trmxvibs/Tool-X/main/setup.sh -o "/tmp/Tool-X-setup.sh" && bash "/tmp/Tool-X-setup.sh" || printf "%bFalha ao instalar Tool-X.%b\n" "$RED_BOLD" "$RESET"
+
 fi
 
 data=$(date +%Y-%m-%d_%H:%M)

@@ -196,7 +196,8 @@ curl -fsSL -o "$XSS_WORDLIST" https://raw.githubusercontent.com/danielmiessler/S
 if compgen -G "${HOME}/go/bin/*" >/dev/null; then
   if (
     cd /usr/local/bin || { printf "%b❌ Falha ao entrar em /usr/local/bin%b\n" "$RED_BOLD" "$RESET"; exit 1; }
-    for go_tool in "${HOME}/go/bin/"*; do
+    for go_tool in "${HOME}"/go/bin/*; do
+      [ -e "$go_tool" ] || continue
       tool_name=$(basename "${go_tool}")
       sudo ln -sf "${go_tool}" "${tool_name}"
     done
