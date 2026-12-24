@@ -122,12 +122,39 @@ for pacote in "${pkg[@]}"; do
   fi
 done
 
+############################################################################################################################
+# Configurando flatpak
+############################################################################################################################
+
+printf "%b[ * ] Configurando links remotos do %bflatpak...%b\n" "$YELLOW_BOLD" "$GREEN_BOLD" "$RESET"
+
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+printf "%b[ * ] Instalando extras do flatpak...%b\n" "$YELLOW_BOLD" "$RESET"
+
+
+apps_flatpak=(
+    "io.github.DenysMb.Kontainer"
+    "io.github.kolunmi.Bazaar"
+)
+
+for app in "${apps_flatpak[@]}"; do
+    if flatpak info "$app" >/dev/null 2>&1; then
+        echo "[+] $app já está instalado."
+    else
+        echo "[*] Instalando $app..."
+        flatpak install -y flathub "$app"
+    fi
+done
+
+
 ###########################################################################################################################
 # Instalação do VSCODE
 ###########################################################################################################################
 printf "%bEscolha qual versão do VS Code deseja instalar:%b\n" "$CYAN_BOLD" "$RESET"
 printf "%b1. VS Code Microsoft (Padrão da instalação) %b\n" "$GREEN_BOLD" "$RESET"
 printf "%b2. Code-oss (Open Source) %b\n" "$GREEN_BOLD" "$RESET"
+printf "%b3. VScodium (Via flatpak) %b\n" "$GREEN_LIGHT" "$RESET"
 printf "%bEscolha uma opção(1 ou 2): %b\n" "$CYAN_BOLD" "$RESET"
 read -r choice
 case $choice in
@@ -145,6 +172,16 @@ case $choice in
       else
         printf "%b[❌] Falha ao verificar Code-oss após instalação.%b\n" "$RED_BOLD" "$RESET"
       fi
+    fi
+    ;;
+  3)
+    printf "[ * ] Instalando VScodium via flatpak...%b\n" "$YELLOW_BOLD" "$RESET"
+
+    if command -v codium >/dev/null 2>&1; then
+      echo "[+] VSCodium já está instalado ($(command -v codium))."
+    else
+      echo "[*] VSCodium não encontrado. Instalando via Flatpak..."
+      flatpak install flathub com.vscodium.codium
     fi
     ;;
   *)
