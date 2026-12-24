@@ -94,6 +94,10 @@ pkg=(
   burpsuite                           # Proxy web para manipulação de requisições
   openssl                             # Ferramenta de criptografia e certificados
   openvpn                             # Cliente VPN para conexões seguras e ctfs como: TryHackMe, HackTheBox, etc.
+  homebrew                            # Gerenciador de pacotes para Linux
+  distrobox                           # Ferramenta para criar ambientes isolados para testes
+  flatpak                             # Sistema de empacotamento universal para Linux
+
 )
 
 # Variavel para armazenar o caminho do script, caso seja necessário referenciar arquivos relativos ao script.
@@ -107,14 +111,14 @@ pkg=(
 printf "%b[*] Instalando pacotes...%b\n" "$CYAN_BOLD" "$RESET"
 
 # Loop para instalar pacotes. "p" se refere a cada pacote individual separado por linha pelo [@]
-for p in "${pkg[@]}"; do
-  if command -v "${p}" &>/dev/null; then
-    printf "%b[✔] %s já instalado.%b\n" "$GREEN_BOLD" "$p" "$RESET"
+for pacote in "${pkg[@]}"; do
+  if command -v "${pacote}" &>/dev/null; then
+    printf "%b[✔] %s já instalado.%b\n" "$GREEN_BOLD" "$pacote" "$RESET"
   else
     # Apenas os erros do apt vao para o log; a mensagem resumida continua
     # sendo exibida no terminal quando a instalacao falha.
-    printf "%b[ * ] Instalando %s...%b\n" "$YELLOW" "$p" "$RESET"
-    sudo apt install -y "${p}" || { printf "% b[✘] Erro ao instalar %s...%b\n" "$RED_BOLD" "$p" "$RESET"; continue; }
+    printf "%b[ * ] Instalando %s...%b\n" "$YELLOW" "$pacote" "$RESET"
+    sudo apt install -y "${pacote}" || { printf "% b[✘] Erro ao instalar %s...%b\n" "$RED_BOLD" "$pacote" "$RESET"; continue; }
   fi
 done
 
@@ -191,7 +195,8 @@ printf "%bInstalando %bTool-X%b\n" "$GREEN_BOLD" "$BLUE_BOLD" "$RESET"
 if command -v tool-x >/dev/null 2>&1; then
   printf "%b[✔] Tool-X já instalado.%b\n" "$GREEN_BOLD" "$RESET"
 else
-  bash <(curl -s https://raw.githubusercontent.com/trmxvibs/Tool-X/main/setup.sh) || printf "%bFalha ao instalar Tool-X. Instale manualmente se necessário.%b\n" "$RED_BOLD" "$RESET"
+  curl -SLsf https://raw.githubusercontent.com/trmxvibs/Tool-X/main/setup.sh -o "/tmp/Tool-X-setup.sh" && bash "/tmp/Tool-X-setup.sh" || printf "%bFalha ao instalar Tool-X.%b\n" "$RED_BOLD" "$RESET"
+
 fi
 
 data=$(date +%Y-%m-%d_%H:%M)
